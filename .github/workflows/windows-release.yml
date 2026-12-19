@@ -4,16 +4,24 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: GitHub Release tag to upload assets to
-        required: true
-        default: v0.1.2
+        description: GitHub Release tag to upload assets to (leave empty to only keep workflow artifacts)
+        required: false
+        default: ''
 
 permissions:
   contents: write
 
 jobs:
   build-windows:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+          - arch: arm64
+            runner: windows-11-arm
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Checkout repository
@@ -35,21 +43,26 @@ jobs:
         run: npm run build
 
       - name: Rebuild native modules for Electron
-        run: npx electron-rebuild -v 39.8.10 -f -w better-sqlite3
+        run: npx electron-rebuild -v 39.8.10 -f -w better-sqlite3 --arch ${{ matrix.arch }}
 
-      - name: Package Windows app
-        run: npx electron-builder --win zip --x64 --config.npmRebuild=false --publish never
+      - name: Package Windows installer
+        run: npx electron-builder --win nsis --${{ matrix.arch }} --config.npmRebuild=false --publish never
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ matrix.arch }}
+          path: release/*-setup.exe
+          if-no-files-found: error
 
       - name: Upload assets to release
+        if: ${{ inputs.tag != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
         shell: pwsh
         run: |
-          $assets = Get-ChildItem -Path release -Filter '*.zip'
-          if ($assets.Count -eq 0) {
-            throw 'No Windows zip assets were produced.'
-          }
+          $assets = Get-ChildItem -Path release -Filter '*-setup.exe'
           foreach ($asset in $assets) {
             gh release upload $env:RELEASE_TAG $asset.FullName --clobber
           }

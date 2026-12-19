@@ -11,7 +11,8 @@
     "dev": "npm run rebuild:electron && concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\"",
     "build": "vite build",
     "test": "npm run rebuild:node && vitest run",
-    "dist": "npm run generate:icon && npm run build && npm run rebuild:electron && rm -rf release && USE_HARD_LINKS=false electron-builder --mac --dir --config.npmRebuild=false && npm run rebuild:node"
+    "dist": "npm run generate:icon && npm run build && npm run rebuild:electron && rm -rf release && USE_HARD_LINKS=false electron-builder --mac --dir --config.npmRebuild=false && npm run rebuild:node",
+    "dist:mac-release": "npm run generate:icon && npm run build && rm -rf release && USE_HARD_LINKS=false electron-builder --mac dmg --arm64 --x64 --publish never -c.mac.identity=- && npm run rebuild:node"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -51,7 +52,28 @@
       "entitlementsInherit": "build/entitlements.mac.plist",
       "extendInfo": {
         "NSAppleEventsUsageDescription": "用于将新建事项同步到 macOS 系统日历。"
-      }
+      },
+      "artifactName": "task-manager-desktop_${version}_macos-${arch}.${ext}"
+    },
+    "artifactName": "task-manager-desktop_${version}_${os}-${arch}.${ext}",
+    "dmg": {
+      "title": "Task Manager ${version}",
+      "writeUpdateInfo": false
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "task-manager-desktop_${version}_windows-${arch}-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Task Manager",
+      "differentialPackage": false
     }
   }
 }

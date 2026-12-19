@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>版本发布 · Task Manager</title>
+    <meta name="description" content="Task Manager 历史版本发布记录与更新日志，包含新增功能、体验优化、问题修复与安装包下载入口。" />
+    <link rel="canonical" href="https://task.wumingai.xyz/releases/" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafafa" />
+    <script>
+      (() => {
+        let mode = "system";
+        try {
+          mode = localStorage.getItem("theme") || "system";
+        } catch {}
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const titles = { system: "主题：跟随系统", light: "主题：浅色", dark: "主题：深色" };
+        const apply = () => {
+          const resolved = mode === "system" ? (mq.matches ? "dark" : "light") : mode;
+          document.documentElement.dataset.theme = resolved;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = resolved === "dark" ? "#0b0b0c" : "#fafafa";
+          document.querySelectorAll("button.theme-toggle").forEach((btn) => {
+            btn.dataset.mode = mode;
+            btn.title = titles[mode] || titles.system;
+            btn.setAttribute("aria-label", titles[mode] || titles.system);
+          });
+        };
+        mq.addEventListener("change", () => {
+          if (mode === "system") apply();
+        });
+        window.setThemeMode = (next) => {
+          mode = next;
+          try {
+            if (next === "system") localStorage.removeItem("theme");
+            else localStorage.setItem("theme", next);
+          } catch {}
+          apply();
+        };
+        window.getThemeMode = () => mode;
+        apply();
+      })();
+    </script>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/styles.css?v=20261219-1" />
+    <link rel="stylesheet" href="/docs.css?v=20261219-1" />
+    <link rel="stylesheet" href="/site.css?v=20261219-1" />
+  </head>
+  <body>
+    <nav class="site-nav-bar" id="nav">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="返回 Task Manager 首页">
+          <img class="brand-icon" src="/icon.png" alt="" width="24" height="24" />
+          <span>Task Manager</span>
+          <span class="brand-sep" aria-hidden="true">|</span>
+          <span class="brand-sub">版本发布</span>
+        </a>
+
+        <div class="links" id="nav-links" aria-label="主导航">
+          <a href="/">首页</a>
+                    <a href="/docs/">使用指南</a>
+          <a href="/releases/" class="is-active" aria-current="page">版本发布</a>
+          <a href="/#contact">联系我</a>
+          <a class="in-menu" href="https://github.com/chujianyun/task-manager-desktop" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+        </div>
+
+        <a
+          class="icon-btn gh"
+          href="https://github.com/chujianyun/task-manager-desktop"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="GitHub 仓库"
+          aria-label="访问 GitHub 仓库"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+            />
+          </svg>
+        </a>
+
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" data-mode="system" title="主题：跟随系统" aria-label="切换浅色/深色主题">
+          <svg class="i-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <path d="M8 20h8M12 16v4" />
+          </svg>
+          <svg class="i-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="i-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+        </button>
+
+        <a class="btn small ghost" href="https://training.wumingai.xyz" target="_blank" rel="noopener noreferrer">悟鸣官网</a>
+        <a class="btn small dl" href="/#downloads">下载 <span class="nav-ver" id="nav-version">v0.2.0</span></a>
+
+        <button type="button" class="icon-btn menu" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航菜单">
+          <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6l-12 12" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <main class="releases-shell">
+      <header class="releases-header">
+        <p class="eyebrow">更新日志 · Changelog</p>
+        <h1>版本发布，<span>每次迭代都可追溯。</span></h1>
+        <p class="lede">按时间倒序记录 Task Manager 的发布历史。安装包同时提供官网高速下载与 GitHub Releases。</p>
+        <div class="releases-actions">
+          <a class="btn small" href="/#downloads">下载最新版</a>
+          <a class="btn small ghost" href="https://github.com/chujianyun/task-manager-desktop/releases" target="_blank" rel="noopener noreferrer">GitHub Releases ↗</a>
+        </div>
+      </header>
+
+      <div class="release-list">
+        <article class="release-entry is-latest" id="v0.2.0">
+          <div class="release-aside">
+            <div class="release-ver-row">
+              <a class="release-ver" href="#v0.2.0">v0.2.0</a><span class="release-badge">最新版</span>
+            </div>
+            <time class="release-date" datetime="2026-12-19">2026-12-19</time>
+            <a class="release-gh-link" href="https://github.com/chujianyun/task-manager-desktop/releases/tag/v0.2.0" target="_blank" rel="noopener noreferrer">GitHub Release ↗</a>
+          </div>
+          <div class="release-body">
+            <h2 class="release-title">日历、iCloud 同步与节假日，首个官网版本</h2>
+            <p class="release-summary">从 0.1 的单一看板成长为看板 + 日历的完整待办工具，并首次提供 macOS（Apple 芯片 / Intel）与 Windows（x64 / ARM64）安装包。</p>
+            <div class="change-group">
+              <span class="change-label">新增</span>
+              <ul class="change-list">
+                <li><strong>任务日历</strong>：按月查看任务，双击日期新建，点某一天放大查看；过去的周和空周自动收窄。</li>
+                <li><strong>中国法定节假日</strong>：日历标出法定假日与调休上班日，支持一键在线更新或从 JSON 导入。</li>
+                <li><strong>iCloud 多设备同步</strong>：登录同一 Apple ID 的 Mac 之间同步任务、类型和常用联系人，离线可编辑、联网自动合并。</li>
+                <li><strong>写入 macOS 系统日历</strong>：新建和修改的事项同步到系统日历。</li>
+                <li><strong>地点与关联人员</strong>：地点一键在地图中打开；联系人录入一次即可快捷选择。</li>
+                <li><strong>已取消状态</strong>、任务改类型、任务类型拖动排序、开机自动启动。</li>
+                <li>结束日期已过两天仍未完成的任务自动归为已完成。</li>
+              </ul>
+            </div>
+            <div class="change-group">
+              <span class="change-label">体验与修复</span>
+              <ul class="change-list">
+                <li>已完成任务视觉弱化，看板更聚焦；修复日历事件重复、日期更新顺序等问题。</li>
+                <li>新增 macOS 应用图标与官网，安装包同步发布到官网与 GitHub Releases。</li>
+              </ul>
+            </div>
+            <div class="release-downloads" id="latest-release-downloads"></div>
+          </div>
+        </article>
+        <article class="release-entry" id="v0.1.2">
+          <div class="release-aside">
+            <div class="release-ver-row">
+              <a class="release-ver" href="#v0.1.2">v0.1.2</a>
+            </div>
+            <time class="release-date" datetime="2026-06-12">2026-06-12</time>
+            <a class="release-gh-link" href="https://github.com/chujianyun/task-manager-desktop/releases/tag/v0.1.2" target="_blank" rel="noopener noreferrer">GitHub Release ↗</a>
+          </div>
+          <div class="release-body">
+            <h2 class="release-title">命令行改动自动刷新</h2>
+            <p class="release-summary">桌面端可以感知外部程序对数据库的修改。</p>
+            <div class="change-group">
+              <span class="change-label">新增</span>
+              <ul class="change-list">
+                <li>命令行或其他程序写入同一个数据库后，桌面端自动刷新，也可以手动刷新。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <article class="release-entry" id="v0.1.1">
+          <div class="release-aside">
+            <div class="release-ver-row">
+              <a class="release-ver" href="#v0.1.1">v0.1.1</a>
+            </div>
+            <time class="release-date" datetime="2026-06-10">2026-06-10</time>
+            <a class="release-gh-link" href="https://github.com/chujianyun/task-manager-desktop/releases/tag/v0.1.1" target="_blank" rel="noopener noreferrer">GitHub Release ↗</a>
+          </div>
+          <div class="release-body">
+            <h2 class="release-title">修复原生模块构建</h2>
+            <p class="release-summary">修正 SQLite 原生模块的重建脚本。</p>
+            <div class="change-group">
+              <span class="change-label">修复</span>
+              <ul class="change-list">
+                <li>修复 better-sqlite3 在 Node 与 Electron 之间切换时的构建脚本问题。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+        <article class="release-entry" id="v0.1.0">
+          <div class="release-aside">
+            <div class="release-ver-row">
+              <a class="release-ver" href="#v0.1.0">v0.1.0</a>
+            </div>
+            <time class="release-date" datetime="2026-06-09">2026-06-09</time>
+            <a class="release-gh-link" href="https://github.com/chujianyun/task-manager-desktop/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">GitHub Release ↗</a>
+          </div>
+          <div class="release-body">
+            <h2 class="release-title">首个版本</h2>
+            <p class="release-summary">本地任务看板的第一个可用版本。</p>
+            <div class="change-group">
+              <span class="change-label">新增</span>
+              <ul class="change-list">
+                <li>任务新增、编辑、删除；状态看板与跨列拖拽排序。</li>
+                <li>子任务清单与完成比例；任务类型管理；SQLite 本地持久化。</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <a href="/">首页</a>
+          <a href="/docs/">使用指南</a>
+          <a href="/docs/#sync">iCloud 同步</a>
+          <a href="/docs/#agent">AI 助手</a>
+          <a href="/releases/">版本发布</a>
+          <a href="/#downloads">下载客户端</a>
+          <a href="/#contact">联系我</a>
+          <a href="https://github.com/chujianyun/task-manager-desktop" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/chujianyun/task-manager-desktop/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+          <a href="https://redaction.wumingai.xyz/" target="_blank" rel="noopener noreferrer">悟鸣文档脱敏专家</a>
+          <a href="https://relay.wumingai.xyz/" target="_blank" rel="noopener noreferrer">WeChatRelay</a>
+          <a href="https://paste.wumingai.xyz/" target="_blank" rel="noopener noreferrer">WPaste</a>
+        </div>
+        <div class="legal">
+          <span>Task Manager 待办日历清单</span>
+          <span>数据存在你自己的电脑里</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="/app.js?v=20261219-1" defer></script>
+  </body>
+</html>

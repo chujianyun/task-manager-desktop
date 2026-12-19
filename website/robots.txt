@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /d/
+
+Sitemap: https://task.wumingai.xyz/sitemap.xml

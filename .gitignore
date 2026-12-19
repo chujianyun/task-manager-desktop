@@ -9,3 +9,4 @@ release-win-x64/
 *.sqlite-wal
 .DS_Store
 npm-debug.log*
+.deploy-stage/

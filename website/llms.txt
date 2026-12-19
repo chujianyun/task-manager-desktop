@@ -1,0 +1,20 @@
+# Task Manager（待办日历清单）
+
+> 免费、本地优先的桌面待办软件：看板管进度、日历看安排、小任务拆步骤。任务保存在本机 SQLite，不需要注册账号；可选 iCloud 多设备同步（macOS）；配套命令行与 Agent Skill，AI 助手可直接管理待办。支持 macOS（Apple 芯片 / Intel）与 Windows（x64 / ARM64）。
+
+## 主要页面
+
+- [官网首页](https://task.wumingai.xyz/)：功能介绍、界面截图与下载
+- [使用指南](https://task.wumingai.xyz/docs/)：安装、首次打开、看板与小任务、日历与节假日、iCloud 同步、AI 助手、数据备份
+- [版本发布](https://task.wumingai.xyz/releases/)：更新日志
+- [安装包清单](https://task.wumingai.xyz/releases.json)：各平台安装包地址、大小与 SHA-256
+
+## 关键事实
+
+- 价格：免费，无广告，无需注册
+- 数据：本机 SQLite（macOS `~/Library/Application Support/task-manager-desktop/tasks.sqlite`）；无开发者服务器
+- 联网：仅在用户点击「一键更新节假日」时下载公开节假日数据；开启 iCloud 同步后写入用户自己的 iCloud Drive
+- macOS 专属：iCloud 多设备同步、写入系统日历、开机自启
+- 源码：https://github.com/chujianyun/task-manager-desktop
+- 命令行：https://github.com/WatchaAI/task-manager-cli
+- Agent Skill：https://github.com/WatchaAI/task-manager-skill

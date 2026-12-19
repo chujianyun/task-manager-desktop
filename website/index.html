@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Manager — 本地优先的待办看板与日历清单</title>
+    <meta
+      name="description"
+      content="Task Manager 是一款免费的桌面待办软件：看板管进度、日历看安排、小任务拆步骤。数据存在自己的电脑里，可用 iCloud 在多台 Mac 间同步，还能让 AI 助手通过命令行帮你记待办。支持 macOS 与 Windows。"
+    />
+    <link rel="canonical" href="https://task.wumingai.xyz/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Task Manager — 本地优先的待办看板与日历清单" />
+    <meta
+      property="og:description"
+      content="看板管进度、日历看安排、小任务拆步骤。数据存在自己的电脑里，免费、无需注册。"
+    />
+    <meta property="og:image" content="https://task.wumingai.xyz/app-preview.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Task Manager",
+            "alternateName": "Task Manager Desktop 待办日历清单",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "macOS, Windows",
+            "softwareVersion": "0.2.0",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+            "url": "https://task.wumingai.xyz/",
+            "downloadUrl": "https://github.com/chujianyun/task-manager-desktop/releases"
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "我的待办数据存在哪里？会上传吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "任务保存在你电脑本地的 SQLite 数据库里，不需要注册账号，也没有开发者服务器。只有你主动开启 iCloud 同步时，才会把任务快照写入你自己的 iCloud Drive。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Windows 能用吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "可以。看板、日历、小任务、关联人员等核心功能在 Windows 上都能用；iCloud 多设备同步、写入系统日历和开机自启属于 macOS 专属功能。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafafa" />
+    <script>
+      (() => {
+        let mode = "system";
+        try {
+          mode = localStorage.getItem("theme") || "system";
+        } catch {}
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const titles = { system: "主题：跟随系统", light: "主题：浅色", dark: "主题：深色" };
+        const apply = () => {
+          const resolved = mode === "system" ? (mq.matches ? "dark" : "light") : mode;
+          document.documentElement.dataset.theme = resolved;
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = resolved === "dark" ? "#0b0b0c" : "#fafafa";
+          document.querySelectorAll("button.theme-toggle").forEach((btn) => {
+            btn.dataset.mode = mode;
+            btn.title = titles[mode] || titles.system;
+            btn.setAttribute("aria-label", titles[mode] || titles.system);
+          });
+        };
+        mq.addEventListener("change", () => {
+          if (mode === "system") apply();
+        });
+        window.setThemeMode = (next) => {
+          mode = next;
+          try {
+            if (next === "system") localStorage.removeItem("theme");
+            else localStorage.setItem("theme", next);
+          } catch {}
+          apply();
+        };
+        window.getThemeMode = () => mode;
+        apply();
+      })();
+    </script>
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <link rel="stylesheet" href="./styles.css?v=20261219-1" />
+    <link rel="stylesheet" href="./site.css?v=20261219-1" />
+  </head>
+  <body>
+    <nav class="site-nav-bar" id="nav">
+      <div class="wrap">
+        <a class="brand" href="#top" aria-label="Task Manager 首页">
+          <img class="brand-icon" src="./icon.png" alt="" width="24" height="24" />
+          <span>Task Manager</span>
+        </a>
+
+        <div class="links" id="nav-links" aria-label="主导航">
+          <a href="#preview">界面预览</a>
+          <a href="#features">功能</a>
+          <a href="/docs/">使用指南</a>
+          <a href="/releases/">版本发布</a>
+          <a href="#contact">联系我</a>
+          <a class="in-menu" href="https://github.com/chujianyun/task-manager-desktop" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+        </div>
+
+        <a
+          class="icon-btn gh"
+          href="https://github.com/chujianyun/task-manager-desktop"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="GitHub 仓库"
+          aria-label="访问 GitHub 仓库"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+            />
+          </svg>
+        </a>
+
+        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" data-mode="system" title="主题：跟随系统" aria-label="切换浅色/深色主题">
+          <svg class="i-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <path d="M8 20h8M12 16v4" />
+          </svg>
+          <svg class="i-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="i-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+        </button>
+
+        <a class="btn small ghost" href="https://training.wumingai.xyz" target="_blank" rel="noopener noreferrer">悟鸣官网</a>
+        <a class="btn small dl" href="#downloads">下载 <span class="nav-ver" id="nav-version">v0.2.0</span></a>
+
+        <button type="button" class="icon-btn menu" id="nav-menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航菜单">
+          <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6l-12 12" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <main class="wrap" id="top">
+      <header class="hero">
+        <div class="hero-copy">
+          <h1>要做的事，<br /><span>一眼看清。</span></h1>
+          <p class="lede">
+            看板管进度，日历看安排，大事拆成小任务一步步勾掉。数据存在你自己的电脑里，不用注册账号，还能让
+            <span class="sheen">AI 助手帮你记待办</span>。
+          </p>
+          <div class="cta">
+            <a class="btn" id="primary-download-btn" href="#downloads">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" />
+              </svg>
+              <span id="primary-download-label">免费下载</span>
+            </a>
+            <a class="btn ghost" href="https://github.com/chujianyun/task-manager-desktop" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+                />
+              </svg>
+              <span>GitHub</span>
+            </a>
+            <button type="button" class="btn ghost" data-open-contact><span>联系我</span></button>
+          </div>
+          <p class="meta" id="detected-env-hint">
+            免费 · 支持 macOS（Apple 芯片 / Intel）与 Windows · 数据存在本机 ·
+            <a href="#downloads">查看全部版本</a>
+          </p>
+        </div>
+
+        <div class="board-stage" aria-label="交互式任务看板预览">
+          <div class="stage-bar">
+            <span class="stage-filename">工作 · 本周</span>
+            <div class="stage-toggle" role="tablist" aria-label="切换视图">
+              <button type="button" class="toggle-btn is-active" id="btn-view-board" role="tab" aria-selected="true">看板</button>
+              <button type="button" class="toggle-btn" id="btn-view-calendar" role="tab" aria-selected="false">日历</button>
+            </div>
+          </div>
+
+          <div class="demo-board" id="demo-board">
+            <div class="demo-col">
+              <p class="demo-col-head"><i class="dot s-todo"></i>待办 <b>2</b></p>
+              <div class="demo-card s-todo">
+                <p class="demo-title">准备季度复盘 PPT</p>
+                <p class="demo-meta">12/22 · 张琳</p>
+              </div>
+              <div class="demo-card s-todo">
+                <p class="demo-title">续签供应商合同</p>
+                <p class="demo-meta">12/23 · 王明</p>
+              </div>
+            </div>
+            <div class="demo-col">
+              <p class="demo-col-head"><i class="dot s-doing"></i>进行中 <b>1</b></p>
+              <div class="demo-card s-doing is-open" id="demo-focus-card">
+                <p class="demo-title">官网改版上线</p>
+                <p class="demo-meta">截止 12/24 · 李响</p>
+                <div class="demo-progress" aria-hidden="true"><span id="demo-progress-bar" style="width: 50%"></span></div>
+                <ul class="demo-subtasks" id="demo-subtasks">
+                  <li><label><input type="checkbox" checked /> 确认设计稿</label></li>
+                  <li><label><input type="checkbox" checked /> 前端开发</label></li>
+                  <li><label><input type="checkbox" /> 内容校对</label></li>
+                  <li><label><input type="checkbox" /> 部署上线</label></li>
+                </ul>
+                <p class="demo-count" id="demo-count">小任务 2/4</p>
+              </div>
+            </div>
+            <div class="demo-col">
+              <p class="demo-col-head"><i class="dot s-done"></i>完成 <b>2</b></p>
+              <div class="demo-card s-done">
+                <p class="demo-title">提交本月报销单</p>
+                <p class="demo-meta">12/16 · 小任务 2/2</p>
+              </div>
+              <div class="demo-card s-done">
+                <p class="demo-title">周会纪要整理</p>
+                <p class="demo-meta">12/15 · 陈晨</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-calendar" id="demo-calendar" hidden>
+            <div class="cal-head"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div class="cal-grid">
+              <div class="cal-day"><em>15</em><span class="cal-ev s-done">周会纪要</span></div>
+              <div class="cal-day"><em>16</em><span class="cal-ev s-done">报销单</span></div>
+              <div class="cal-day"><em>17</em></div>
+              <div class="cal-day"><em>18</em><span class="cal-ev s-doing">官网改版</span></div>
+              <div class="cal-day is-today"><em>19</em><span class="cal-ev s-doing">需求评审</span></div>
+              <div class="cal-day is-holiday"><em>20</em></div>
+              <div class="cal-day is-holiday"><em>21</em></div>
+              <div class="cal-day"><em>22</em><span class="cal-ev s-todo">复盘 PPT</span><span class="cal-ev s-todo">口语课</span></div>
+              <div class="cal-day"><em>23</em><span class="cal-ev s-todo">续签合同</span></div>
+              <div class="cal-day"><em>24</em><span class="cal-ev s-doing">官网上线</span></div>
+              <div class="cal-day"><em>25</em></div>
+              <div class="cal-day"><em>26</em><span class="cal-ev s-todo">体检</span></div>
+              <div class="cal-day is-holiday"><em>27</em><span class="cal-ev s-todo">买礼物</span></div>
+              <div class="cal-day is-holiday"><em>28</em></div>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <span id="demo-footer-left">点一下小任务试试</span>
+            <span>数据只存在你的电脑里</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="formats-strip" aria-label="核心能力">
+        <p>一个软件，管好所有待办</p>
+        <div class="chips">
+          <span class="chip"><b>任务看板</b> <i>拖拽改状态</i></span>
+          <span class="chip"><b>任务日历</b> <i>按月按天看</i></span>
+          <span class="chip"><b>小任务</b> <i>进度自动算</i></span>
+          <span class="chip"><b>关联人员</b> <i>录一次常用</i></span>
+          <span class="chip"><b>地点</b> <i>一键打开地图</i></span>
+          <span class="chip"><b>节假日</b> <i>法定假日与调休</i></span>
+          <span class="chip"><b>iCloud 同步</b> <i>多台 Mac</i></span>
+          <span class="chip"><b>AI 助手</b> <i>命令行 + Skill</i></span>
+        </div>
+      </div>
+
+      <section id="preview">
+        <p class="eyebrow">界面预览</p>
+        <h2>看板看进度，日历看时间。</h2>
+        <p class="sub">
+          按「工作 / 学习 / 日常」等类型分开管理；同一份任务既能在看板里按状态拖拽，也能在日历里按日期查看，节假日和调休上班日自动标出来。
+        </p>
+
+        <div class="shot-tabs" role="tablist" aria-label="切换截图">
+          <button type="button" class="shot-tab is-active" data-shot="board" role="tab" aria-selected="true">任务看板</button>
+          <button type="button" class="shot-tab" data-shot="calendar" role="tab" aria-selected="false">任务日历</button>
+          <button type="button" class="shot-tab" data-shot="detail" role="tab" aria-selected="false">任务详情</button>
+        </div>
+        <figure class="app-window-frame">
+          <button type="button" class="app-preview-trigger" id="open-preview-lightbox" aria-label="放大查看截图">
+            <img
+              class="app-preview-img shot is-active"
+              data-shot="board"
+              src="./app-preview.png?v=0.2.0"
+              alt="Task Manager 任务看板截图：待办、进行中、完成、已取消四列，卡片显示日期、关联人员与小任务进度"
+              width="2000"
+              height="1250"
+              loading="eager"
+            />
+            <img
+              class="app-preview-img shot"
+              data-shot="calendar"
+              src="./app-calendar.png?v=0.2.0"
+              alt="Task Manager 任务日历截图：按月查看任务，标出节假日与调休上班日"
+              width="2000"
+              height="1250"
+              loading="lazy"
+            />
+            <img
+              class="app-preview-img shot"
+              data-shot="detail"
+              src="./app-detail.png?v=0.2.0"
+              alt="Task Manager 任务编辑截图：填写时间、地点、关联人员、详细内容和小任务"
+              width="2000"
+              height="1250"
+              loading="lazy"
+            />
+          </button>
+        </figure>
+
+        <div class="grid preview-grid" aria-label="界面说明">
+          <div>
+            <h3>四种状态，颜色一看就懂</h3>
+            <p>待办、进行中、完成、已取消各用一种柔和的颜色。把卡片拖到另一列就能改状态，同一列里上下拖动调整先后。</p>
+          </div>
+          <div>
+            <h3>日历里安排每一天</h3>
+            <p>按月查看所有任务，双击空白日期直接新建。中国法定节假日和调休上班日自动标出，排期不再踩坑。</p>
+          </div>
+          <div>
+            <h3>一个任务写清楚所有细节</h3>
+            <p>开始和结束时间、地点、关联人员、详细说明、小任务清单都能填。地点一点就在地图里打开。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="features">
+        <p class="eyebrow">功能</p>
+        <h2>够用、好用，不折腾。</h2>
+        <p class="sub">没有复杂的项目管理概念，打开就能用；你的数据也始终在你自己手里。</p>
+
+        <div class="grid">
+          <div>
+            <span class="step-num">01</span>
+            <h3>大事拆成小任务</h3>
+            <p>每个任务都能加小任务清单，勾一项进度条就往前走一格，做到哪一步一目了然。</p>
+          </div>
+          <div>
+            <span class="step-num">02</span>
+            <h3>过期任务自动收尾</h3>
+            <p>结束日期已经过去两天、还挂在待办或进行中的任务，会自动归到已完成，看板始终保持清爽。</p>
+          </div>
+          <div>
+            <span class="step-num">03</span>
+            <h3>常用联系人一次录入</h3>
+            <p>关联人员录入一次就会被记住，下次新建任务时点一下就能选，不用反复打字。</p>
+          </div>
+          <div>
+            <h3>多台 Mac 自动同步</h3>
+            <p>在设置里打开 iCloud 同步，登录同一个 Apple ID 的 Mac 之间自动合并任务；离线也能照常编辑，联网后再同步。</p>
+          </div>
+          <div>
+            <h3>同步到系统日历</h3>
+            <p>在 Mac 上新建的事项可以写入 macOS 系统日历，手机、手表上的日历提醒也能看到。</p>
+          </div>
+          <div>
+            <h3>免费开源，数据在本地</h3>
+            <p>
+              不用注册，没有广告，也没有开发者服务器。任务存在本机 SQLite 数据库里，完整源码公开在
+              <a class="inline-link" href="https://github.com/chujianyun/task-manager-desktop" target="_blank" rel="noopener noreferrer">GitHub</a>。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="agent">
+        <p class="eyebrow">AI 助手</p>
+        <h2>说一句话，<span>AI 帮你记进待办。</span></h2>
+        <p class="sub">
+          配套的命令行工具和读写的是同一个数据库。装上 Task Manager Skill 后，Codex、Claude Code 等 AI 助手就能帮你新建、查询、完成任务，桌面端会自动刷新。
+        </p>
+
+        <div class="agent-grid">
+          <div class="agent-chat" aria-label="AI 助手对话示例">
+            <p class="chat-msg me">帮我记一下：下周二下午三点和张琳过季度复盘 PPT，地点 3 楼大会议室，拆成拉数据、整理案例、演练三步。</p>
+            <p class="chat-msg ai">已添加到「工作」：准备季度复盘 PPT · 12/22 15:00 · 3 楼大会议室 · 关联张琳 · 3 个小任务。</p>
+          </div>
+          <div class="terminal" aria-label="命令行示例">
+            <div class="terminal-bar"><span></span><span></span><span></span></div>
+            <pre><code><span class="t-dim">$</span> task-manager add "准备季度复盘 PPT" --type 工作 \
+    --person 张琳 --location "3 楼大会议室" \
+    --subtask 拉数据 --subtask 整理案例 --subtask 演练
+<span class="t-ok">✓ 已创建任务 #13</span>
+<span class="t-dim">$</span> task-manager board --type 工作
+<span class="t-dim">待办 3 · 进行中 2 · 已完成 2</span></code></pre>
+          </div>
+        </div>
+        <p class="agent-links">
+          <a class="inline-link" href="https://github.com/WatchaAI/task-manager-cli" target="_blank" rel="noopener noreferrer">Task Manager CLI</a>
+          ·
+          <a class="inline-link" href="https://github.com/WatchaAI/task-manager-skill" target="_blank" rel="noopener noreferrer">Task Manager Skill</a>
+          ·
+          <a class="inline-link" href="/docs/#agent">怎么配置</a>
+        </p>
+      </section>
+
+      <section id="downloads" class="downloads-section">
+        <div class="downloads-head">
+          <img class="downloads-logo" src="./icon.png" alt="Task Manager Logo" width="88" height="88" />
+          <h2>选你的系统，装好即用。</h2>
+          <p class="sub">
+            当前最新版本 <strong id="release-version">v0.2.0</strong>，发布日期 <span id="release-date">2026-12-19</span>。已自动识别当前设备，也可以选择其他版本，或前往
+            <a class="inline-link" href="https://github.com/chujianyun/task-manager-desktop/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>。
+          </p>
+        </div>
+        <div class="download-grid" id="download-grid"><!-- 由 releases.json 渲染 --></div>
+      </section>
+
+      <section id="install-notes">
+        <p class="eyebrow">安装说明</p>
+        <h2>首次打开提示处理。</h2>
+        <p class="sub">当前安装包为个人开发的未签名版本，第一次打开时按系统提示放行一次，以后就能直接双击打开。</p>
+
+        <div class="grid notes-grid">
+          <div>
+            <h3>macOS 首次打开</h3>
+            <p>打开 DMG 后把 Task Manager Desktop 拖进「应用程序」。如果提示「无法验证开发者」或「已损坏，无法打开」，在「终端」里执行下面这行命令：</p>
+            <div class="install">
+              <code>xattr -cr "/Applications/Task Manager Desktop.app"</code>
+              <button type="button" class="copy copy-btn" data-copy='xattr -cr "/Applications/Task Manager Desktop.app"'>复制</button>
+            </div>
+          </div>
+          <div>
+            <h3>Windows 首次安装</h3>
+            <p>双击安装包后如果出现蓝色的 SmartScreen 提示，点「更多信息」，再点「仍要运行」即可继续安装。</p>
+            <p class="note-extra">iCloud 同步、写入系统日历和开机自启是 macOS 专属功能，Windows 版不提供。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="faq-section">
+        <p class="eyebrow">常见问题</p>
+        <h2>先说清楚，<span>再决定要不要用。</span></h2>
+        <p class="sub">如果你需要多人协作、任务指派和权限管理，团队协作软件会更合适；Task Manager 专注个人待办。</p>
+
+        <div class="faq-group">
+          <details class="faq-item" open>
+            <summary>我的待办数据存在哪里？会上传吗？</summary>
+            <p>
+              任务保存在你电脑本地的 SQLite 数据库里，不需要注册账号，也没有开发者服务器。只有你在设置里主动打开「iCloud 多设备同步」时，才会把任务快照写到你自己的
+              iCloud Drive（<code>iCloud Drive/Task Manager Desktop</code>）。软件只在你点「一键更新节假日」时联网下载公开的节假日数据，点地点时会打开系统地图。
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>收费吗？需要注册吗？</summary>
+            <p>完全免费，没有广告，不需要注册或登录。源码公开在 GitHub，欢迎自行审阅和编译。</p>
+          </details>
+          <details class="faq-item">
+            <summary>换电脑或重装系统，数据怎么带走？</summary>
+            <p>
+              Mac 用户打开 iCloud 同步后，在新电脑登录同一个 Apple ID 并打开同步即可自动合并回来。也可以手动备份数据库文件：macOS 位于
+              <code>~/Library/Application Support/task-manager-desktop/tasks.sqlite</code>，Windows 位于 <code>%APPDATA%\task-manager-desktop\tasks.sqlite</code>。
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>两台 Mac 同时改了同一个任务，会冲突吗？</summary>
+            <p>同步时同一条记录以较新的修改为准；在一台电脑上删掉的任务不会被另一台旧数据重新带回来。离线期间的修改在联网后自动合并。</p>
+          </details>
+          <details class="faq-item">
+            <summary>怎么让 AI 助手帮我管理待办？</summary>
+            <p>
+              安装 Task Manager CLI 后，命令行和桌面端读写同一个数据库；再给 Codex、Claude Code 等 AI 助手装上 Task Manager Skill，直接用一句话就能新建、查询和完成任务。详见
+              <a class="inline-link" href="/docs/#agent">使用指南</a>。
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section id="more-tools">
+        <p class="eyebrow">更多工具</p>
+        <h2>悟鸣还做了这些，<span>也许你也用得上。</span></h2>
+        <p class="sub">几款日常效率工具，和 Task Manager 一样，数据都留在你自己的电脑里。</p>
+
+        <div class="tool-grid tool-grid-3">
+          <a class="tool-card" href="https://redaction.wumingai.xyz/" target="_blank" rel="noopener noreferrer">
+            <img class="tool-icon" src="./tool-redaction.png" alt="" width="72" height="72" />
+            <div class="tool-body">
+              <h3>悟鸣文档脱敏专家</h3>
+              <p>文档发给 AI 前，在本机把姓名、手机号、金额等敏感信息换成占位符，处理完一键还原。</p>
+              <div class="tool-foot"><span class="btn small">去看看</span><span class="tool-os">macOS · Windows</span></div>
+            </div>
+          </a>
+          <a class="tool-card" href="https://relay.wumingai.xyz/" target="_blank" rel="noopener noreferrer">
+            <img class="tool-icon" src="./tool-wechatrelay.png" alt="" width="72" height="72" />
+            <div class="tool-body">
+              <h3>WeChatRelay 微信转发</h3>
+              <p>微信里多选聊天合并转发，自动整理成 Markdown 写入剪贴板，切到任意 AI 直接粘贴。</p>
+              <div class="tool-foot"><span class="btn small">去看看</span><span class="tool-os">macOS · Windows</span></div>
+            </div>
+          </a>
+          <a class="tool-card" href="https://paste.wumingai.xyz/" target="_blank" rel="noopener noreferrer">
+            <img class="tool-icon" src="./tool-wpaste.png" alt="" width="72" height="72" />
+            <div class="tool-body">
+              <h3>WPaste 剪贴板</h3>
+              <p>复制过的文字、链接、图片和文件都能找回来，按 ⌘⇧V 打开历史，选中就能粘贴。</p>
+              <div class="tool-foot"><span class="btn small">去看看</span><span class="tool-os">macOS 15 及以上</span></div>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <section id="contact" class="contact-section">
+        <p class="eyebrow">交流与反馈</p>
+        <h2>联系我，或在 GitHub 上一起完善它。</h2>
+        <p class="sub">使用中遇到问题、想要新功能，欢迎扫码直接联系我，也可以到 GitHub 提 Issue 或点个 Star 支持。</p>
+
+        <div class="contact-grid">
+          <div class="contact-card">
+            <span class="contact-tag">微信交流</span>
+            <div class="contact-qr-frame">
+              <img class="contact-qr-img" src="./wechat-qr.jpg" alt="个人微信二维码" width="192" height="192" />
+            </div>
+            <h3>扫码加微信交流</h3>
+            <p>反馈使用体验、提出功能建议，或聊聊你的待办管理方法。</p>
+          </div>
+          <div class="contact-card">
+            <span class="contact-tag">微信公众号</span>
+            <div class="contact-qr-frame">
+              <img class="contact-qr-img" src="./official-account-qr.jpg" alt="微信公众号二维码" width="192" height="192" />
+            </div>
+            <h3>关注我的公众号</h3>
+            <p>获取最新 AI 工具更新、版本动态与实战经验分享。</p>
+          </div>
+          <div class="contact-card contact-github-card">
+            <span class="contact-tag">开源仓库</span>
+            <div class="gh-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+                />
+              </svg>
+            </div>
+            <h3>chujianyun/task-manager-desktop</h3>
+            <p>查看完整源码、提交 Bug 或功能建议，也欢迎点个 Star 支持持续迭代。</p>
+            <div class="gh-actions">
+              <a class="btn small" href="https://github.com/chujianyun/task-manager-desktop" target="_blank" rel="noopener noreferrer">访问 GitHub 仓库 →</a>
+              <a class="btn small ghost" href="https://github.com/chujianyun/task-manager-desktop/issues" target="_blank" rel="noopener noreferrer">提交 Issue</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="contact-modal-backdrop" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title" hidden>
+      <div class="contact-modal">
+        <div class="contact-modal-header">
+          <h3 id="contact-modal-title">联系我</h3>
+          <button type="button" class="contact-modal-close" id="contact-modal-close" aria-label="关闭联系我弹窗">✕</button>
+        </div>
+        <div class="contact-modal-body">
+          <p class="contact-modal-intro">欢迎扫码添加微信交流使用体验与建议，关注公众号获取更新，或在 GitHub 提交反馈。</p>
+          <div class="contact-modal-grid">
+            <div class="contact-card">
+              <span class="contact-tag">微信交流</span>
+              <div class="contact-qr-frame"><img class="contact-qr-img" src="./wechat-qr.jpg" alt="个人微信二维码" width="176" height="176" /></div>
+              <h4>扫码加微信交流</h4>
+              <p>反馈使用体验、提出功能建议</p>
+            </div>
+            <div class="contact-card">
+              <span class="contact-tag">微信公众号</span>
+              <div class="contact-qr-frame"><img class="contact-qr-img" src="./official-account-qr.jpg" alt="微信公众号二维码" width="176" height="176" /></div>
+              <h4>关注我的公众号</h4>
+              <p>获取最新 AI 资讯、工具和实战经验</p>
+            </div>
+          </div>
+          <div class="contact-modal-foot">
+            <a class="btn small ghost" href="https://github.com/chujianyun/task-manager-desktop" target="_blank" rel="noopener noreferrer">GitHub · chujianyun/task-manager-desktop →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lightbox-backdrop" id="preview-lightbox" role="dialog" aria-modal="true" aria-label="软件界面高清大图" hidden>
+      <div class="lightbox-inner">
+        <button type="button" class="lightbox-close" id="preview-lightbox-close" aria-label="关闭大图预览">✕</button>
+        <img class="lightbox-img" src="./app-preview.png?v=0.2.0" alt="Task Manager 界面高清截图" />
+      </div>
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <a href="/docs/">使用指南</a>
+          <a href="/docs/#sync">iCloud 同步</a>
+          <a href="/docs/#agent">AI 助手</a>
+          <a href="/releases/">版本发布</a>
+          <a href="#downloads">下载客户端</a>
+          <a href="#contact">联系我</a>
+          <a href="https://github.com/chujianyun/task-manager-desktop" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/chujianyun/task-manager-desktop/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+          <a href="https://redaction.wumingai.xyz/" target="_blank" rel="noopener noreferrer">悟鸣文档脱敏专家</a>
+          <a href="https://relay.wumingai.xyz/" target="_blank" rel="noopener noreferrer">WeChatRelay</a>
+          <a href="https://paste.wumingai.xyz/" target="_blank" rel="noopener noreferrer">WPaste</a>
+        </div>
+        <div class="legal">
+          <span>Task Manager 待办日历清单</span>
+          <span>数据存在你自己的电脑里</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js?v=20261219-1" defer></script>
+  </body>
+</html>

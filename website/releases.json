@@ -1,0 +1,50 @@
+{
+  "version": "0.2.0",
+  "releasedAt": "2026-12-19",
+  "artifacts": [
+    {
+      "id": "macos-arm64",
+      "label": "macOS（Apple 芯片）",
+      "subtitle": "适用于 M1 / M2 / M3 / M4 等 Apple 芯片 Mac",
+      "format": "DMG",
+      "filename": "task-manager-desktop_0.2.0_macos-arm64.dmg",
+      "url": null,
+      "sizeBytes": 0,
+      "sizeText": "--",
+      "sha256": null
+    },
+    {
+      "id": "macos-intel",
+      "label": "macOS（Intel 芯片）",
+      "subtitle": "适用于 Intel 处理器 Mac",
+      "format": "DMG",
+      "filename": "task-manager-desktop_0.2.0_macos-x64.dmg",
+      "url": null,
+      "sizeBytes": 0,
+      "sizeText": "--",
+      "sha256": null
+    },
+    {
+      "id": "windows-x64",
+      "label": "Windows 64 位（x64）",
+      "subtitle": "适用于主流 Intel / AMD 处理器电脑",
+      "format": "EXE 安装包",
+      "filename": "task-manager-desktop_0.2.0_windows-x64-setup.exe",
+      "url": null,
+      "sizeBytes": 0,
+      "sizeText": "--",
+      "sha256": null
+    },
+    {
+      "id": "windows-arm64",
+      "label": "Windows ARM64",
+      "subtitle": "适用于高通骁龙 X、Surface Pro X 等设备",
+      "format": "EXE 安装包",
+      "filename": "task-manager-desktop_0.2.0_windows-arm64-setup.exe",
+      "url": null,
+      "sizeBytes": 0,
+      "sizeText": "--",
+      "sha256": null
+    }
+  ]
+}
